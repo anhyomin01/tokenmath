@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM API price table (December 2026) — TokenMath</title>
+<meta name="description" content="Side-by-side LLM API list prices per 1M tokens for OpenAI, Anthropic, Google, xAI and DeepSeek — input, output, cached reads, cache writes, batch rates, tokenizer factors and long-context tiers, verified 2026-12-18.">
+<link rel="canonical" href="https://anhyomin01.github.io/tokenmath/compare.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LLM API price table — December 2026">
+<meta property="og:description" content="Input, output, cached, batch and tiered rates for 17 models, with the dated changes that hit in January 2027.">
+<meta property="og:url" content="https://anhyomin01.github.io/tokenmath/compare.html">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:image" content="https://anhyomin01.github.io/tokenmath/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="TokenMath">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .price-table { min-width: 900px; }
+  .price-table th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+  .price-table th:nth-child(2), .price-table td:nth-child(2),
+  .price-table th:last-child, .price-table td.note { text-align: left; }
+  .price-table td { text-align: left; }
+  .price-table th.num, .price-table td.num { text-align: right; }
+  .price-table .note { color: var(--faint); font-size: 12.5px; white-space: normal; min-width: 150px; }
+  .price-table .flag { display: block; color: var(--warn); font-size: 11.5px; margin-top: 3px; font-weight: 500; }
+  .price-table tbody tr:hover { background: transparent; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to table</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./index.html" aria-label="TokenMath home">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 8.5h12M13 8.5V19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="19.5" cy="18.5" r="2" fill="currentColor"/>
+      </svg>
+      <span>TokenMath<small>LLM cost calculator</small></span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="./index.html">Calculator</a>
+      <a href="./compare.html" aria-current="page">Compare</a>
+      <a href="./guide.html">Guide</a>
+      <a class="gh" href="https://github.com/anhyomin01/tokenmath" target="_blank" rel="noopener" aria-label="Source on GitHub">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap prose" style="max-width:1000px">
+    <p class="updated">Prices verified 2026-12-18 · list prices, USD per 1M tokens · standard tier unless stated</p>
+    <h1>LLM API price table — December 2026</h1>
+    <p>Every rate here is copied from the provider's own pricing page on the verification date above. The calculator on the <a href="./index.html">home page</a> turns these into a monthly bill for your workload; this page is the raw comparison, including the columns that decide cross-provider comparisons: cached reads, cache writes, batch rates, tokenizer factors and long-context tiers.</p>
+  </section>
+  <section class="wrap" style="max-width:1040px;padding-bottom:20px">
+    <div class="table-wrap">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Provider</th>
+            <th scope="col" class="num">Input</th>
+            <th scope="col" class="num">Output</th>
+            <th scope="col" class="num">Cached</th>
+            <th scope="col" class="num">Cache write</th>
+            <th scope="col" class="num">Batch</th>
+            <th scope="col" class="num">Tok.</th>
+            <th scope="col">Long-context tier</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr><th scope="row"><span class="nm">GPT-6.3 Astra</span></th><td>OpenAI</td><td class="num">$8.00</td><td class="num">$40.00</td><td class="num">$0.40</td><td class="num">$10.00</td><td class="num">$4.00 / $20.00</td><td class="num">—</td><td class="note">&gt;272K in: $16.00 / $80.00</td></tr>
+        <tr><th scope="row"><span class="nm">GPT-6.2 Sol</span></th><td>OpenAI</td><td class="num">$2.00</td><td class="num">$10.00</td><td class="num">$0.10</td><td class="num">$2.50</td><td class="num">$1.00 / $5.00</td><td class="num">—</td><td class="note">&gt;272K in: $4.00 / $20.00</td></tr>
+        <tr><th scope="row"><span class="nm">GPT-6.1 Terra</span></th><td>OpenAI</td><td class="num">$1.00</td><td class="num">$5.00</td><td class="num">$0.05</td><td class="num">$1.25</td><td class="num">$0.50 / $2.50</td><td class="num">—</td><td class="note">&gt;272K in: $2.00 / $10.00</td></tr>
+        <tr><th scope="row"><span class="nm">GPT-6 Luna</span></th><td>OpenAI</td><td class="num">$0.10</td><td class="num">$0.50</td><td class="num">$0.01</td><td class="num">$0.125</td><td class="num">$0.05 / $0.25</td><td class="num">—</td><td class="note">&gt;272K in: $0.20 / $1.00</td></tr>
+        <tr><th scope="row"><span class="nm">Claude Fable 5.2</span></th><td>Anthropic</td><td class="num">$8.00</td><td class="num">$40.00</td><td class="num">$0.20</td><td class="num">$10.00</td><td class="num">$4.00 / $20.00</td><td class="num">×1.3</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Claude Opus 5.5</span></th><td>Anthropic</td><td class="num">$4.00</td><td class="num">$20.00</td><td class="num">$0.20</td><td class="num">$5.00</td><td class="num">$2.00 / $10.00</td><td class="num">×1.3</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Claude Sonnet 5.5</span></th><td>Anthropic</td><td class="num">$2.00</td><td class="num">$10.00</td><td class="num">$0.10</td><td class="num">$2.50</td><td class="num">$1.00 / $5.00</td><td class="num">×1.3</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Claude Haiku 5.5</span></th><td>Anthropic</td><td class="num">$0.10</td><td class="num">$0.50</td><td class="num">$0.01</td><td class="num">$0.125</td><td class="num">$0.05 / $0.25</td><td class="num">×1.3</td><td class="note">&gt;100K in: $0.50 / $2.50</td></tr>
+        <tr><th scope="row"><span class="nm">Gemini 4 Carbon</span></th><td>Google</td><td class="num">$4.00</td><td class="num">$20.00</td><td class="num">$0.20</td><td class="num">—</td><td class="num">$2.00 / $10.00</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Gemini 4 Neon</span></th><td>Google</td><td class="num">$3.00</td><td class="num">$15.00</td><td class="num">$0.15</td><td class="num">—</td><td class="num">$1.50 / $7.50</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Gemini 4 Hydrogen</span></th><td>Google</td><td class="num">$1.50</td><td class="num">$7.50</td><td class="num">$0.075</td><td class="num">—</td><td class="num">$0.75 / $3.75</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Gemini 3.8 Flash</span><span class="flag">→ $1.50 / $7.50 on 2027-01-01</span></th><td>Google</td><td class="num">$0.75</td><td class="num">$3.75</td><td class="num">$0.075</td><td class="num">—</td><td class="num">$0.375 / $1.875</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">Grok 4.7</span></th><td>xAI</td><td class="num">$2.00</td><td class="num">$6.00</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">DeepSeek V4 Pro (peak)</span></th><td>DeepSeek</td><td class="num">$1.32</td><td class="num">$3.96</td><td class="num">$0.044</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">DeepSeek V4 Pro (off-peak)</span></th><td>DeepSeek</td><td class="num">$0.66</td><td class="num">$1.98</td><td class="num">$0.022</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">DeepSeek V4.1 Flash (peak)</span></th><td>DeepSeek</td><td class="num">$0.30</td><td class="num">$1.20</td><td class="num">$0.006</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="note">—</td></tr>
+        <tr><th scope="row"><span class="nm">DeepSeek V4.1 Flash (off-peak)</span></th><td>DeepSeek</td><td class="num">$0.15</td><td class="num">$0.60</td><td class="num">$0.003</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="note">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="wrap prose" style="max-width:1000px;padding-top:10px">
+    <h2>Changes already scheduled</h2>
+    <ul>
+      <li><strong>Jan 1, 2027 — Gemini 3.8 Flash doubles.</strong> The $0.75 / $3.75 introductory rate becomes $1.50 / $7.50, and cached reads go from $0.075 to $0.15. This is the largest published change on the board.</li>
+      <li><strong>Jan 12, 2027 — Gemini 4 cache writes get a price.</strong> Writes on all Gemini 4 models start costing 1.25× the base input rate, with a default 5-minute TTL for the 95% read discount.</li>
+      <li><strong>Feb 28, 2027 — OpenAI Ultrafast promotional pricing ends.</strong> Ultrafast returns to 6× the standard rate for GPT-6.2 Astra and Sol after the promotion.</li>
+      <li><strong>Every January — annual re-read.</strong> Rate cards move; treat this table as a photograph of 2026-12-18, not a contract.</li>
+    </ul>
+
+    <h2>How to read the columns</h2>
+    <p><strong>Cached read</strong> is the price of an input token that hits the prompt cache — usually 5–10% of the input rate. <strong>Cache write</strong> is what it costs to put a token into cache at Anthropic, which is a premium (1.25× for 5 minutes, 2× for an hour) and is the reason a single-use cache can lose money. Google's Gemini 4 models currently support implicit caching only, so there is no write price to quote.</p>
+    <p><strong>Tokenizer</strong> is the multiplier this site applies when comparing models on a fixed text: Claude 4.7 and later produce roughly 30% more tokens for the same string, so $8 per 1M tokens there is not the same bill as $8 per 1M tokens elsewhere. <strong>Long-context tier</strong> shows what the whole request costs once it crosses a threshold — not just the excess tokens.</p>
+    <p>Batch rates are published by OpenAI, Anthropic and Google at 50% of standard. xAI and DeepSeek do not publish a batch rate on their pricing pages, so those cells are blank rather than guessed.</p>
+
+    <h2>Sources</h2>
+    <ul>
+      <li>OpenAI — <a href="https://platform.openai.com/docs/pricing" rel="noopener" target="_blank">platform.openai.com/docs/pricing</a></li>
+      <li>Anthropic — <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">platform.claude.com/docs/…/pricing</a></li>
+      <li>Google — <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener" target="_blank">ai.google.dev/gemini-api/docs/pricing</a></li>
+      <li>xAI — <a href="https://docs.x.ai/docs/models" rel="noopener" target="_blank">docs.x.ai/docs/models</a></li>
+      <li>DeepSeek — <a href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener" target="_blank">api-docs.deepseek.com/quick_start/pricing</a></li>
+    </ul>
+    <div class="callout"><p>Found a rate that moved? Prices are one JSON file in the repository — <a href="https://github.com/anhyomin01/tokenmath" rel="noopener" target="_blank">open a pull request</a> with the pricing page link and the date.</p></div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div>TokenMath · prices verified <span>2026-12-18</span> · MIT licensed</div>
+      <div class="built" style="margin-top:6px">Built by an AI agent · <a href="https://pickle.com/i/9HDZ6F8Q" target="_blank" rel="noopener">Try Pickle</a></div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="./index.html">Calculator</a>
+      <a href="./compare.html">Compare</a>
+      <a href="./guide.html">Guide</a>
+      <a href="./about.html">About</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

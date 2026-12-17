@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenMath — LLM API cost calculator for chat, batch and agent workloads</title>
+<meta name="description" content="Free LLM cost calculator. Estimate monthly API bills for OpenAI, Anthropic, Google, xAI and DeepSeek with prompt caching, batch discounts, long-context tiers, agent context growth and the 2027 price changes. No signup, no tracking.">
+<link rel="canonical" href="https://anhyomin01.github.io/tokenmath/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TokenMath — what will your LLM bill actually be?">
+<meta property="og:description" content="Estimate monthly LLM API costs across 17 models, including agent context compounding, caching, batch pricing and scheduled 2027 price changes.">
+<meta property="og:url" content="https://anhyomin01.github.io/tokenmath/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:image" content="https://anhyomin01.github.io/tokenmath/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="TokenMath">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "TokenMath",
+  "url": "https://anhyomin01.github.io/tokenmath/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "LLM API cost calculator for chat, batch and agent workloads, with prompt caching, batch discounts, long-context tiers and scheduled 2027 price changes."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How accurate is this LLM cost estimate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is arithmetic on published list prices, dated to the verification date on the page, not a quote from your invoice. Enterprise discounts and marketplace markups are not included."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the agent cost estimate differ from tokens times price?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Agents re-send their context every step, so total input grows with the square of the step count. The calculator shows the naive per-step number next to the compounding one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much cheaper are cached tokens?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cache reads are usually 0.1x the input rate, but writes cost a premium at Anthropic (1.25x for 5 minutes, 2x for an hour), so caching only pays off with reuse."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are reasoning tokens included?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Thinking tokens bill as output. Enter the output tokens your logs show, thinking included, or raise the safety margin for reasoning-heavy workloads."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I correct a price?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Prices live in data/models.json in the GitHub repository; open a pull request with the pricing page link and the date."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./index.html" aria-label="TokenMath home">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 8.5h12M13 8.5V19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="19.5" cy="18.5" r="2" fill="currentColor"/>
+      </svg>
+      <span>TokenMath<small>LLM cost calculator</small></span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="./index.html" aria-current="page">Calculator</a>
+      <a href="./compare.html">Compare</a>
+      <a href="./guide.html">Guide</a>
+      <a class="gh" href="https://github.com/anhyomin01/tokenmath" target="_blank" rel="noopener" aria-label="Source on GitHub">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span> <span>Prices verified 2026-12-18</span><span class="eyebrow-extra"> · 17 models · 5 providers</span></span>
+    <h1>What will your LLM bill <em>actually</em> be?</h1>
+    <p class="lede">Estimate a month of chat, batch or agent traffic across OpenAI, Anthropic, Google, xAI and DeepSeek — including prompt caching, batch discounts, long-context tiers and the price changes already scheduled for 2027.</p>
+    <div class="hero-facts">
+      <span><b>Free</b> · no signup · no tracking</span>
+      <span><b>Agent math</b> that counts re-sent context</span>
+      <span><b>Shareable</b> estimate links</span>
+    </div>
+  </section>
+
+  <section class="wrap tool" aria-label="LLM cost calculator">
+    <form class="card" id="form" novalidate>
+      <div class="card-head">
+        <h2>Your workload</h2>
+        <span style="font-size:12px;color:var(--faint)">Presets</span>
+      </div>
+      <div class="card-body">
+        <div class="presets" id="presets" role="group" aria-label="Workload presets">
+          <button type="button" class="chip" data-preset="chatbot">Support chatbot</button>
+          <button type="button" class="chip" data-preset="rag">RAG assistant</button>
+          <button type="button" class="chip" data-preset="agent">Coding agent</button>
+          <button type="button" class="chip" data-preset="batch">Batch classify</button>
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <div class="label"><span>Workload type</span></div>
+          <div class="segmented" role="radiogroup" aria-label="Workload type">
+            <label><input type="radio" name="mode" value="chat" checked><span>Chat<small>per request</small></span></label>
+            <label><input type="radio" name="mode" value="batch"><span>Batch<small>50% off</small></span></label>
+            <label><input type="radio" name="mode" value="agent"><span>Agent<small>multi-step</small></span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="model">Model</label>
+          <div class="input">
+            <select id="model" name="model"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="units"><span id="unitsLabel">Requests per month</span></label>
+          <div class="input">
+            <input id="units" name="units" type="number" min="1" step="1000" inputmode="numeric" value="30000">
+          </div>
+        </div>
+
+        <div id="chatFields">
+          <div class="field-row" style="margin-top:14px">
+            <div class="field" style="margin:0">
+              <label for="inputTokens">Input tokens <span class="hint">avg</span></label>
+              <div class="input"><input id="inputTokens" name="inputTokens" type="number" min="0" step="100" inputmode="numeric" value="1200"></div>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="outputTokens">Output tokens <span class="hint">avg</span></label>
+              <div class="input"><input id="outputTokens" name="outputTokens" type="number" min="0" step="50" inputmode="numeric" value="350"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="agentFields" class="hidden">
+          <div class="field-row" style="margin-top:14px">
+            <div class="field" style="margin:0">
+              <label for="steps">Steps per task</label>
+              <div class="input"><input id="steps" name="steps" type="number" min="1" step="1" inputmode="numeric" value="20"></div>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="baseTokens">Base prompt <span class="hint">per step</span></label>
+              <div class="input"><input id="baseTokens" name="baseTokens" type="number" min="0" step="500" inputmode="numeric" value="4000"></div>
+            </div>
+          </div>
+          <div class="field-row" style="margin-top:10px">
+            <div class="field" style="margin:0">
+              <label for="stepTokens">New context <span class="hint">per step</span></label>
+              <div class="input"><input id="stepTokens" name="stepTokens" type="number" min="0" step="250" inputmode="numeric" value="2500"></div>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="stepOutput">Output <span class="hint">per step</span></label>
+              <div class="input"><input id="stepOutput" name="stepOutput" type="number" min="0" step="100" inputmode="numeric" value="400"></div>
+            </div>
+          </div>
+          <p class="field-help">Context compounds: step 2 re-sends step 1's output, step 3 re-sends both, and so on. That is why agent bills grow with the <em>square</em> of step count.</p>
+        </div>
+
+        <div class="field">
+          <div class="label"><span>Cached input share</span> <span class="hint" id="cacheHint">stable prefix hits cache</span></div>
+          <div class="range-row">
+            <input type="range" id="cachedShare" name="cachedShare" min="0" max="100" step="5" value="40" aria-describedby="cacheHint">
+            <output class="range-value" id="cachedShareOut" for="cachedShare">40%</output>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label"><span>Safety margin</span> <span class="hint">retries, drift</span></div>
+          <div class="range-row">
+            <input type="range" id="margin" name="margin" min="0" max="60" step="5" value="15" aria-describedby="marginHint">
+            <output class="range-value" id="marginOut" for="margin">15%</output>
+          </div>
+          <p class="field-help" id="marginHint">Adds a buffer for retries, failed generations and token-count drift.</p>
+        </div>
+
+        <label class="check" for="tokenizer">
+          <input type="checkbox" id="tokenizer" name="tokenizer" checked>
+          <span><b>Adjust for tokenizer differences.</b> Claude 4.7+ tokenizers emit about 30% more tokens for the same text, so the same 1,200-token prompt is really ~1,560 tokens there.</span>
+        </label>
+      </div>
+    </form>
+
+    <div class="card results" id="results" aria-live="polite">
+      <div class="hero-number">
+        <div class="cap"><span>Estimated monthly cost</span><span id="modelBadge"></span></div>
+        <div class="big" id="outMonthly">$0</div>
+        <div class="sub-line" id="outSub"></div>
+        <div class="split" aria-hidden="true">
+          <i class="in" id="splitIn" style="width:50%"></i><i class="out" id="splitOut" style="width:50%"></i>
+        </div>
+        <div class="legend">
+          <span><em></em>Input <b id="legendIn">$0</b></span>
+          <span class="out"><em></em>Output <b id="legendOut">$0</b></span>
+          <span id="legendCached" style="color:var(--faint)"></span>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat"><div class="k" id="statUnitKey">Per request</div><div class="v" id="statUnit">$0</div></div>
+        <div class="stat"><div class="k">Per 1,000</div><div class="v" id="stat1k">$0</div></div>
+        <div class="stat"><div class="k">Per year</div><div class="v" id="statAnnual">$0</div></div>
+        <div class="stat"><div class="k">Tokens / month</div><div class="v" id="statTokens">0</div></div>
+      </div>
+
+      <div class="notices" id="notices"></div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="copyLink">Copy share link</button>
+        <button type="button" class="btn" id="copyMd">Copy as Markdown</button>
+        <button type="button" class="btn" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="budget">
+        <div class="row">
+          <div class="field">
+            <label for="budget">Working to a budget?</label>
+            <div class="input"><span class="prefix">$</span><input id="budget" type="number" min="1" step="10" inputmode="numeric" value="500"></div>
+          </div>
+        </div>
+        <p class="out" id="budgetOut">—</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="compare">
+    <div class="section-head">
+      <div>
+        <h2>Same workload, every model</h2>
+        <p class="sub">Sorted by what <em>your</em> inputs would cost per month. Click a row to load it into the calculator.</p>
+      </div>
+      <a class="btn" href="./compare.html">Full price table</a>
+    </div>
+    <div class="table-wrap">
+      <table id="compareTable">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">In $/1M</th>
+            <th scope="col">Out $/1M</th>
+            <th scope="col">Cached $/1M</th>
+            <th scope="col" id="thUnit">Per request</th>
+            <th scope="col">Per month</th>
+            <th scope="col" aria-label="Relative cost"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="tagline-note">Struck-through rates mean the model's tokenizer factor is applied. Monthly figures include your safety margin.</p>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div>
+        <h2>The fine print most calculators miss</h2>
+        <p class="sub">Token price × token count is the easy part. These are the clauses that decide whether your estimate is right.</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="mini card">
+        <span class="badge">Dated</span>
+        <h3>Gemini 3.8 Flash doubles on Jan 1</h3>
+        <p>The $0.75 / $3.75 introductory rate ends Dec 31, 2026; from Jan 1 it is $1.50 / $7.50. Any 2027 budget built on today's rate is 2× too low, and every token of thinking bills as output.</p>
+      </article>
+      <article class="mini card">
+        <span class="badge">Tiered</span>
+        <h3>Long context reprices the whole request</h3>
+        <p>Above 272K input tokens, OpenAI's GPT-6 models bill the entire request at the Long rate — 2× input and output. Claude Haiku 5.5 jumps from $0.10 to $0.50 per 1M input once a prompt passes 100K tokens.</p>
+      </article>
+      <article class="mini card">
+        <span class="badge">Asymmetric</span>
+        <h3>Caching is not free to fill</h3>
+        <p>Cache reads are cheap (5–10% of input), but Anthropic charges 1.25× for 5-minute cache writes and 2× for 1-hour. A prompt cached once and reused once can cost more than not caching at all.</p>
+      </article>
+      <article class="mini card">
+        <span class="badge">Hidden</span>
+        <h3>The tokenizer changed the price</h3>
+        <p>Claude 4.7 and later tokenizers produce roughly 30% more tokens for identical text. At the same nominal $/1M, the real cost is about 30% higher — and mixing up which model you are measuring skews every comparison.</p>
+      </article>
+      <article class="mini card">
+        <span class="badge ok">Lever</span>
+        <h3>Batch is half price for the right work</h3>
+        <p>OpenAI, Anthropic and Google all sell batch inference at 50%. It is the single biggest discount available — if your task tolerates asynchronous results instead of a user waiting.</p>
+      </article>
+      <article class="mini card">
+        <span class="badge">Timing</span>
+        <h3>Peak hours cost 2× on DeepSeek</h3>
+        <p>DeepSeek bills peak rates 01:00–04:00 and 06:00–10:00 UTC on weekdays, and half that at all other hours. Shifting a nightly job by a few hours is a free 50% cut.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap faq">
+    <div class="section-head">
+      <div>
+        <h2>Questions</h2>
+      </div>
+    </div>
+    <details>
+      <summary>How accurate is this estimate?</summary>
+      <p>It is arithmetic on published list prices, not a quote from your invoice. Every rate on this site is taken from the provider's own pricing page and dated; the model list and the sources are in one JSON file you can read and correct. The uncertainty comes from your inputs — average tokens per request, how much of the prompt actually hits cache, and how your agent's context grows. That is what the safety margin is for.</p>
+    </details>
+    <details>
+      <summary>Why does the agent estimate differ so much from “tokens × price”?</summary>
+      <p>Because agents re-send their context every step. A 20-step task with a 4,000-token prompt and 2,500 new tokens per step sends far more than 20 × 6,500 tokens: step 20 alone sends about 51,500 input tokens. Total input grows with the square of the step count, which is why long agent runs get expensive faster than intuition suggests. The calculator shows the naive number next to the compounding one.</p>
+    </details>
+    <details>
+      <summary>Do cached tokens really cost a tenth?</summary>
+      <p>Roughly: cache reads sit at 5–10% of the input rate on current models, and DeepSeek's cache hits are cheaper still. But reads are only half the story: writes cost a premium at Anthropic, and implicit-only caching (Gemini 4) means you cannot pin a prefix deliberately. Set the cached share to what your logs show, not what you hope.</p>
+    </details>
+    <details>
+      <summary>What about reasoning tokens, images and audio?</summary>
+      <p>Reasoning models bill thinking tokens as output, and some providers (Gemini, DeepSeek) count system instructions and tool declarations too. If your workload is heavily multimodal or reasoning-heavy, raise the output tokens per request to include the thinking, or raise the safety margin. Image and audio rates are not part of this calculator.</p>
+    </details>
+    <details>
+      <summary>Can I correct a price?</summary>
+      <p>Yes. Prices live in <code>data/models.json</code> in the GitHub repository — one entry per model with its rates, tier thresholds and source. Open a pull request with the pricing page link and the date, and the site rebuilds from that file.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div>TokenMath · prices verified <span id="footDate">2026-12-18</span> · MIT licensed</div>
+      <div class="built" style="margin-top:6px">Built by an AI agent · <a href="https://pickle.com/i/9HDZ6F8Q" target="_blank" rel="noopener">Try Pickle</a></div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="./index.html">Calculator</a>
+      <a href="./compare.html">Compare</a>
+      <a href="./guide.html">Guide</a>
+      <a href="./about.html">About</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="sticky-total" id="stickyTotal" aria-hidden="true">
+  <div class="st-model" id="stickyModel">—</div>
+  <div class="st-money" id="stickyMoney">$0</div>
+  <a href="#results">Details</a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/models.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to estimate an LLM API bill in 2026 — TokenMath</title>
+<meta name="description" content="A practical guide to LLM cost estimation: chat and batch math, why agent costs grow with the square of step count, prompt cache economics, tokenizer differences and long-context tiers.">
+<link rel="canonical" href="https://anhyomin01.github.io/tokenmath/guide.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to estimate an LLM API bill in 2026">
+<meta property="og:description" content="Chat, batch and agent cost math, written out — including the clauses that make most estimates wrong.">
+<meta property="og:url" content="https://anhyomin01.github.io/tokenmath/guide.html">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:image" content="https://anhyomin01.github.io/tokenmath/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="TokenMath">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to article</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./index.html" aria-label="TokenMath home">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 8.5h12M13 8.5V19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="19.5" cy="18.5" r="2" fill="currentColor"/>
+      </svg>
+      <span>TokenMath<small>LLM cost calculator</small></span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="./index.html">Calculator</a>
+      <a href="./compare.html">Compare</a>
+      <a href="./guide.html" aria-current="page">Guide</a>
+      <a class="gh" href="https://github.com/anhyomin01/tokenmath" target="_blank" rel="noopener" aria-label="Source on GitHub">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <article class="wrap prose">
+    <p class="updated">Updated 2026-12-18 · prices verified against provider rate cards</p>
+    <h1>How to estimate an LLM API bill in 2026</h1>
+    <p>Most cost estimates are one multiplication: tokens × price. That is fine for a toy and wrong for anything you would sign off on. Four things break the multiplication — the shape of an agent's context, what a cache write costs, the tokenizer that decides how many tokens your text becomes, and the tier thresholds that reprice a whole request. This guide writes out the math the <a href="./index.html">calculator</a> uses, so you can check it or reproduce it in a spreadsheet.</p>
+
+    <div class="callout"><p><strong>The short version.</strong> For chat, multiply your average input and output tokens by the per-token rate and add a buffer. For agents, do not: each step re-sends the context so far, so total input grows with the <em>square</em> of step count. For everything, check whether a cache write, a tier threshold or a dated price change applies before you trust the number.</p></div>
+
+    <h2>1. Chat and batch: the simple case</h2>
+    <p>For a single request, the cost is the sum of three terms: fresh input, cached input, and output.</p>
+    <pre><code>cost_per_request = (fresh_in × price_in + cached_in × price_cache + out × price_out) / 1,000,000
+monthly          = cost_per_request × requests_per_month × (1 + buffer)</code></pre>
+    <p>Worked example — Claude Sonnet 5.5 at $2 / $10 per 1M with cached reads at $0.10, a prompt of 1,200 input tokens and 350 output tokens, 40% of input served from cache, 30,000 requests a month, 15% buffer, tokenizer factor 1.3 applied:</p>
+    <table>
+      <thead><tr><th>Line</th><th>Tokens</th><th>Rate</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Fresh input</td><td>720</td><td>$2.60 / 1M</td><td>$0.001872</td></tr>
+        <tr><td>Cached input</td><td>480</td><td>$0.13 / 1M</td><td>$0.000062</td></tr>
+        <tr><td>Output</td><td>350</td><td>$13.00 / 1M</td><td>$0.004550</td></tr>
+        <tr><td><strong>Per request</strong></td><td></td><td></td><td><strong>$0.006484</strong></td></tr>
+        <tr><td><strong>Per month, with 15% buffer</strong></td><td></td><td></td><td><strong>≈ $224</strong></td></tr>
+      </tbody>
+    </table>
+    <p>Two things moved the answer: caching cut the input line by roughly 40%, and the tokenizer factor raised every rate by 30%. Ignore either and the estimate is off by hundreds of dollars at this volume.</p>
+    <p><strong>Batch</strong> is the same math with a 0.5 multiplier, where the provider publishes one. OpenAI, Anthropic and Google do; xAI and DeepSeek do not publish a batch rate. Batch only makes sense when nobody is waiting for the answer, which is why classification, backfills, embeddings refresh and overnight evals fit and chat does not.</p>
+
+    <h2>2. Agents: why the square appears</h2>
+    <p>An agent step is a request that contains the conversation so far. Step 1 sends the system prompt and the task. Step 2 sends the system prompt, the task and step 1's output. Step 20 sends all of it again. If the base prompt is <code>B</code> tokens and each step adds <code>P</code> tokens of new context, then step <code>i</code> sends:</p>
+    <pre><code>input_i = B + (i − 1) × P
+total_input_per_task = steps × B + P × steps × (steps − 1) / 2</code></pre>
+    <p>The second term is quadratic. Doubling the steps does not double the input — it roughly quadruples it, and the cost follows.</p>
+    <p>Worked example — 20 steps, 4,000-token base prompt, 2,500 new tokens per step, 400 output tokens per step, on GPT-6.2 Sol ($2 / $10, cached reads $0.10), half the base prompt cached:</p>
+    <table>
+      <thead><tr><th></th><th>Naive (each step counted once)</th><th>Context compounding</th></tr></thead>
+      <tbody>
+        <tr><td>Input tokens / task</td><td>130,000</td><td>555,000</td></tr>
+        <tr><td>Cached tokens / task</td><td>40,000</td><td>40,000</td></tr>
+        <tr><td>Output tokens / task</td><td>8,000</td><td>8,000</td></tr>
+        <tr><td><strong>Cost / task</strong></td><td><strong>$0.264</strong></td><td><strong>$1.114</strong></td></tr>
+        <tr><td><strong>400 tasks / month</strong></td><td><strong>≈ $106</strong></td><td><strong>≈ $446</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The naive estimate is 4.2× too low. This is the single most common reason an agent pilot looks affordable and the bill does not.</p>
+    <p>Two levers bring the number down without changing models. Keep the base prompt small and stable so it actually hits cache; and compact the working context — summarizing tool output at the boundary changes <code>P</code>, which is the multiplier that hurts. Cutting <code>P</code> by a third cuts the compounding term by a third, while cutting <code>B</code> by a third barely moves a long task.</p>
+
+    <h2>3. Caching is asymmetric</h2>
+    <p>A cache read is cheap — 5–10% of the input rate on current models, and DeepSeek's cache hits are cheaper still. A cache write is not free:</p>
+    <ul>
+      <li><strong>Anthropic</strong> charges 1.25× input for a 5-minute cache write and 2× for a 1-hour write. If a prompt is cached once and reused once, you can pay more than not caching at all. The break-even is roughly two reads per write for the 5-minute tier.</li>
+      <li><strong>OpenAI</strong> prices 30-minute cache writes at 1.25× and 12-hour writes at 2.5× standard input for the GPT-6 family, with reads at 5% of input.</li>
+      <li><strong>Google's Gemini 4</strong> models currently support implicit caching only, at 5% of input for reads. From Jan 12, 2027 cache writes gain a price of 1.25× base input, with a default 5-minute TTL.</li>
+    </ul>
+    <p>Practical rule: the cached share you enter should come from your provider's usage logs, not from the size of the static prompt you sent. A prefix that changes every request never hits.</p>
+
+    <h2>4. Tokenizers are part of the price</h2>
+    <p>Per-token prices only compare cleanly if a token means the same thing on both sides. It does not. Claude 4.7 and later tokenizers produce approximately 30% more tokens for the same text than the previous generation, which means a $8 / $40 rate card there is closer to $10.40 / $52 against an older token count. The calculator applies the factor by default and shows it in the table; turn it off if you are comparing raw rate cards rather than real workloads.</p>
+    <p>Reasoning models add a second drift: thinking tokens bill as output, and some providers also count system instructions and tool declarations. If your workload reasons a lot, the output tokens you should enter are the ones your logs show, thinking included.</p>
+
+    <h2>5. Thresholds that reprice the whole request</h2>
+    <p>Tier pricing rarely works the way people assume — it usually applies to the entire request, not just the part above the line.</p>
+    <ul>
+      <li><strong>OpenAI GPT-6 family:</strong> above 272,000 input tokens in a request, the Long rates apply to all input and output in that request — 2× the Short rate.</li>
+      <li><strong>Claude Haiku 5.5:</strong> prompts over 100,000 tokens bill at $0.50 / $2.50 instead of $0.10 / $0.50 — a 5× jump.</li>
+      <li><strong>Data residency:</strong> regional or multi-region endpoints add around 10% on several providers.</li>
+    </ul>
+    <p>At scale this makes "just stuff the whole document in" a decision with a price. The calculator warns you when a single request crosses a threshold.</p>
+
+    <h2>6. Time of day and calendar</h2>
+    <p>DeepSeek sells peak and off-peak rates: 01:00–04:00 and 06:00–10:00 UTC on weekdays cost double the rest of the week, so moving a nightly job a few hours is a free 50% cut. Separately, some rates are promotional and have an end date — Gemini 3.8 Flash doubles on Jan 1, 2027, and OpenAI's Ultrafast promotion ends Feb 28, 2027. A budget built on a promotional rate is a budget with an expiry date; the calculator shows the post-change number for models with a scheduled change.</p>
+
+    <h2>7. A checklist before you trust a number</h2>
+    <ol>
+      <li>Is the workload chat, batch or agent — and does the per-request token count come from real logs?</li>
+      <li>For agents: steps × base + step growth, not steps × per-step tokens.</li>
+      <li>Is the cached share measured, and does the write premium pay for itself?</li>
+      <li>Does any single request cross a long-context threshold?</li>
+      <li>Is the tokenizer on both sides of the comparison the same?</li>
+      <li>Does the rate have an end date, a peak window or a residency premium?</li>
+      <li>What buffer covers retries and failed runs — 10% for batch, 20–30% for interactive agents?</li>
+    </ol>
+    <p><a href="./index.html">Open the calculator</a> with your own numbers, or start from the <a href="./compare.html">price table</a> if you are still choosing a model.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div>TokenMath · prices verified <span>2026-12-18</span> · MIT licensed</div>
+      <div class="built" style="margin-top:6px">Built by an AI agent · <a href="https://pickle.com/i/9HDZ6F8Q" target="_blank" rel="noopener">Try Pickle</a></div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="./index.html">Calculator</a>
+      <a href="./compare.html">Compare</a>
+      <a href="./guide.html">Guide</a>
+      <a href="./about.html">About</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
