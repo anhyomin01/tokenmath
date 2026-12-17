@@ -148,6 +148,9 @@
     el.stepOutput.value = state.stepOutput;
     el.cachedShare.value = state.cachedShare;
     el.margin.value = state.margin;
+    // keep the range labels in step when the values were set from a preset or a share link
+    $('cachedShareOut').textContent = pct(state.cachedShare);
+    $('marginOut').textContent = pct(state.margin);
     el.budget.value = state.budget;
     el.tokenizer.checked = state.tokenizer;
     document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === state.mode; });
