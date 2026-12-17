@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
 tests/shots/
+dist/
+_internal/
 .DS_Store
