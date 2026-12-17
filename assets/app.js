@@ -166,6 +166,7 @@
     el.unitsLabel.textContent = isAgent ? 'Agent tasks per month' : 'Requests per month';
     el.statUnitKey.textContent = isAgent ? 'Per task' : 'Per request';
     $('thUnit').textContent = isAgent ? 'Per task' : 'Per request';
+    $('stat1kKey').textContent = isAgent ? 'Per 1,000 tasks' : 'Per 1,000';
     $('cacheHint').textContent = isAgent ? 'stable prompt prefix' : 'stable prefix hits cache';
   }
 
@@ -210,8 +211,9 @@
     $('splitOut').style.width = (100 - inShare).toFixed(1) + '%';
     $('legendIn').textContent = money(r.inputCost * state.units * (1 + state.margin / 100));
     $('legendOut').textContent = money(r.outputCost * state.units * (1 + state.margin / 100));
-    $('legendCached').textContent = r.tokens.cacheable > 0 && model.cacheRead != null
-      ? pct(state.cachedShare) + ' of input cached' : '';
+    $('legendCached').textContent = model.cacheRead == null || state.cachedShare === 0
+      ? ''
+      : pct(state.cachedShare) + (state.mode === 'agent' ? ' of base prompt cached' : ' of input cached');
 
     el.statUnit.textContent = money(r.unitCostWithMargin);
     el.stat1k.textContent = money(r.per1k);
@@ -447,7 +449,7 @@
     ['model', 'units', 'inputTokens', 'outputTokens', 'cachedShare', 'cachedShareOut', 'margin', 'marginOut',
       'tokenizer', 'steps', 'baseTokens', 'stepTokens', 'stepOutput', 'budget', 'budgetOut', 'outMonthly', 'outSub',
       'modelBadge', 'statUnit', 'stat1k', 'statAnnual', 'statTokens', 'notices', 'toast', 'compareTable',
-      'unitsLabel', 'statUnitKey', 'legendIn', 'legendOut', 'legendCached', 'results', 'stickyMoney', 'stickyModel'].forEach(function (id) { el[id] = $(id); });
+      'unitsLabel', 'statUnitKey', 'stat1kKey', 'legendIn', 'legendOut', 'legendCached', 'results', 'stickyMoney', 'stickyModel'].forEach(function (id) { el[id] = $(id); });
 
     buildModelSelect();
     writeForm();
