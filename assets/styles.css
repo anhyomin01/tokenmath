@@ -248,7 +248,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 22px; }
 .budget .out b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
 
 /* ---------- comparison ---------- */
-.section { padding: 46px 0 10px; scroll-margin-top: 78px; }
+.section { padding: 46px 20px 10px; scroll-margin-top: 78px; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .section h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.02em; margin: 0 0 4px; }
 .section p.sub { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 68ch; }
@@ -270,8 +270,8 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .m-name { display: flex; align-items: center; gap: 9px; }
 .m-name .prov { font-size: 10.5px; color: var(--faint); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; text-transform: uppercase; letter-spacing: .04em; }
 .m-name .nm { font-weight: 600; }
-.bar-cell { width: 118px; }
-.bar { height: 6px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.bar-cell { width: 92px; }
+.bar { width: 100%; height: 6px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; opacity: .8; }
 tr.selected .bar i { opacity: 1; }
 .money { font-weight: 600; }
@@ -290,7 +290,7 @@ tr.selected .bar i { opacity: 1; }
 .mini .badge.ok { color: var(--accent); background: var(--accent-soft); }
 
 /* ---------- faq ---------- */
-.faq { max-width: 860px; }
+.faq details { max-width: 860px; }
 details { border-bottom: 1px solid var(--line-soft); padding: 14px 0; }
 details:first-of-type { border-top: 1px solid var(--line-soft); }
 summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
@@ -301,7 +301,7 @@ details p { color: var(--muted); font-size: 14px; margin: 8px 0 0; max-width: 76
 details p + p { margin-top: 8px; }
 
 /* ---------- prose (guide/about) ---------- */
-.prose { max-width: 760px; padding: 40px 0 60px; }
+.prose { max-width: 760px; padding: 40px 20px 60px; }
 .prose h1 { font-size: clamp(28px, 4vw, 38px); max-width: none; margin-bottom: 8px; }
 .prose h2 { font-size: 22px; margin: 34px 0 8px; letter-spacing: -0.015em; }
 .prose h3 { font-size: 17px; margin: 22px 0 6px; }
@@ -313,7 +313,12 @@ details p + p { margin-top: 8px; }
 .prose code { font-family: var(--mono); font-size: 13.5px; background: var(--panel-2); padding: 1.5px 5px; border-radius: 5px; color: var(--text); }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
 .prose pre code { background: none; padding: 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
-.prose table { min-width: 0; font-size: 13px; margin: 16px 0; }
+.prose table { min-width: 0; width: 100%; font-size: 13px; margin: 16px 0; }
+.prose thead th, .prose tbody td { white-space: normal; }
+@media (max-width: 560px) {
+  .prose table { font-size: 12.5px; }
+  .prose thead th, .prose tbody td { padding: 8px 6px; }
+}
 .prose thead th { background: var(--panel-2); }
 .prose .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; }
 .prose .callout p:last-child { margin-bottom: 0; }

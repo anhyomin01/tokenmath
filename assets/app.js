@@ -110,7 +110,14 @@
     sel.value = state.model;
   }
 
-  function trim(n) { return (Math.round(n * 100) / 100).toString(); }
+  /* Rates read consistently everywhere: at least two decimals, up to four. */
+  function trim(n) {
+    var s = Number(n).toFixed(4).replace(/0+$/, '');
+    if (s.endsWith('.')) s += '00';
+    else if (s.indexOf('.') === -1) s += '.00';
+    else if (s.split('.')[1].length === 1) s += '0';
+    return s;
+  }
 
   /* ---------- read / write form ---------- */
   function readForm() {
