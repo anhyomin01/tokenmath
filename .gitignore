@@ -4,3 +4,7 @@ tests/shots/
 dist/
 _internal/
 .DS_Store
+
+# GitHub App lacks the "workflows" scope, so the CI file stays local only.
+# Restore with: cp _internal/validate.yml.keep .github/workflows/validate.yml (and grant workflows permission)
+/.github/
