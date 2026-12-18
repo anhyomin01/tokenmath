@@ -247,6 +247,25 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 22px; }
 .budget .out { font-size: 14px; color: var(--muted); margin-top: 10px; }
 .budget .out b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
 
+/* ---------- pro pack row ---------- */
+.pro-nudge {
+  display: grid; gap: 8px; padding: 14px 16px 16px;
+  border-top: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, transparent, var(--accent-soft));
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.pro-nudge .pro-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pro-nudge .pro-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); border-radius: 5px; padding: 2px 7px;
+  white-space: nowrap;
+}
+.pro-nudge .pro-price { font-size: 11.5px; color: var(--faint); }
+.pro-nudge p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 62ch; }
+.pro-nudge p b { color: var(--text); font-weight: 650; }
+.pro-nudge .pro-cta { justify-self: start; }
+.pro-nudge .pro-note { font-size: 11.5px; color: var(--faint); }
+
 /* ---------- comparison ---------- */
 .section { padding: 46px 20px 10px; scroll-margin-top: 78px; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }

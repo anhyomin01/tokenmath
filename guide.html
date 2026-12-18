@@ -89,7 +89,7 @@ total_input_per_task = steps × B + P × steps × (steps − 1) / 2</code></pre>
     <h2>3. Caching is asymmetric</h2>
     <p>A cache read is cheap — 5–10% of the input rate on current models, and DeepSeek's cache hits are cheaper still. A cache write is not free:</p>
     <ul>
-      <li><strong>Anthropic</strong> charges 1.25× input for a 5-minute cache write and 2× for a 1-hour write. If a prompt is cached once and reused once, you can pay more than not caching at all. The break-even is roughly two reads per write for the 5-minute tier.</li>
+      <li><strong>Anthropic</strong> charges 1.25× input for a 5-minute cache write and 2× for a 1-hour write. A 5-minute write costs +25% once and every read saves 90%, so a single re-read pays it back; a 1-hour write costs +100% and needs about 1.1 reads, meaning it only makes sense when several turns hit the same prefix.</li>
       <li><strong>OpenAI</strong> prices 30-minute cache writes at 1.25× and 12-hour writes at 2.5× standard input for the GPT-6 family, with reads at 5% of input.</li>
       <li><strong>Google's Gemini 4</strong> models currently support implicit caching only, at 5% of input for reads. From Jan 12, 2027 cache writes gain a price of 1.25× base input, with a default 5-minute TTL.</li>
     </ul>
