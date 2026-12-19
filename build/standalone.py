@@ -53,7 +53,7 @@ def main() -> int:
     html = html.replace('<a href="./guide.html">Guide</a>', '<a href="#fineprint">Guide</a>')
     html = html.replace('<a class="btn" href="./compare.html">Full price table</a>',
                         '<span class="btn" aria-hidden="true">Full price table ships with the hosted version</span>')
-    html = html.replace('<link rel="canonical" href="https://anhyomin01.github.io/tokenmath/">', '')
+    html = html.replace('<link rel="canonical" href="https://tokenmath.app/">', '')
 
     # single-file build has no sibling pages
     html = html.replace('<a class="brand" href="./index.html" aria-label="TokenMath home">',

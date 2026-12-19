@@ -17,10 +17,14 @@ from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "models.json"
-BASE_URL = "https://anhyomin01.github.io/tokenmath/"
+BASE_URL = "https://tokenmath.app/"
+
+# Last content change to the pages (canonical/OG switched to tokenmath.app, 2026-12-19).
+# Kept separate from data["verified"] (the date the rate cards were last checked).
+LASTMOD = "2026-12-19"
 
 PAGES = [
-    ("index.html", "1.0"),
+    ("", "1.0"),
     ("compare.html", "0.9"),
     ("guide.html", "0.8"),
     ("about.html", "0.3"),
@@ -118,7 +122,7 @@ COMPARE_TEMPLATE = """<!DOCTYPE html>
 <meta property="og:description" content="Input, output, cached, batch and tiered rates for 17 models, with the dated changes that hit in January 2027.">
 <meta property="og:url" content="{base}compare.html">
 <meta name="theme-color" content="#0b0e13">
-<meta property="og:image" content="https://anhyomin01.github.io/tokenmath/assets/og.png">
+<meta property="og:image" content="https://tokenmath.app/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="TokenMath">
@@ -245,7 +249,7 @@ def write_sitemap(data: dict) -> None:
     for page, prio in PAGES:
         lines.append("  <url>")
         lines.append(f"    <loc>{BASE_URL}{page}</loc>")
-        lines.append(f"    <lastmod>{data['verified']}</lastmod>")
+        lines.append(f"    <lastmod>{LASTMOD}</lastmod>")
         lines.append(f"    <priority>{prio}</priority>")
         lines.append("  </url>")
     lines.append("</urlset>")

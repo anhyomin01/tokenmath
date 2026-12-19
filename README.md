@@ -1,6 +1,6 @@
 # TokenMath
 
-**LLM cost calculator for chat, batch and agent workloads** — https://anhyomin01.github.io/tokenmath/
+**LLM cost calculator for chat, batch and agent workloads** — https://tokenmath.app/
 
 Most LLM pricing calculators multiply tokens by price. TokenMath does that, plus the clauses that decide whether the number is right:
 
@@ -54,7 +54,7 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 
 ## Deploy
 
-GitHub Pages serves the repository root (`.nojekyll` present). URL shape: `https://anhyomin01.github.io/tokenmath/`.
+GitHub Pages serves the repository root (`.nojekyll` present). URL shape: `https://tokenmath.app/`.
 
 ## Scope
 
